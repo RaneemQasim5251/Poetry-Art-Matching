@@ -1,121 +1,41 @@
-# Paint Poem Matcher
+# Poetry & Art · قصيدة ولوحة
 
-> **An AI-Powered Art & Poetry Synthesis Engine**
+Pick an Arabic poem, get the famous painting that matches its spirit, and hear it recited.
 
-A sophisticated machine learning application that bridges the gap between visual art and literary expression by intelligently matching paintings with poems based on emotional resonance and thematic alignment.
+- **240k poems** by 7,000 poets, searched locally ([Ashaar](https://huggingface.co/datasets/arbml/ashaar)).
+- **~1,600 public-domain paintings** from major museums (via Wikidata), each read once by a vision model.
+- **Matching**: local embeddings (Qwen3-Embedding-0.6B) against each painting's description and verses, plus an optional cached LLM reading of the poem. 2–4 s on CPU.
+- **Recitation**: [tiny-voca-arabic](https://huggingface.co/oddadmix/tiny-voca-arabic), local, with the verse highlighted as it is read. Or record your own voice.
+- **From the archive**: real recordings (the poet, or a famous singer) for well-known poems, embedded from YouTube on click.
+- **Gift it**: a letter link with a wax seal (its whole text lives in the URL), or a video sized for Reels, Stories, posts or YouTube. A voice in a letter is encrypted in the browser, kept 30 days, then deleted.
+- Poems that mention the Prophet ﷺ are never shown beside a painting.
 
-## 🎯 Overview
-
-This project leverages advanced natural language processing and computer vision techniques to create meaningful connections between classical paintings and poetry. The system analyzes emotional undertones, color palettes, compositional elements, and thematic content to generate perfect art-poetry pairings.
-
-## ⚡ Technical Architecture
-
-### Backend Engine
-- **Flask** - RESTful API architecture
-- **TensorFlow/PyTorch** - Deep learning models for image analysis
-- **NLTK/spaCy** - Natural language processing for poetry analysis
-- **Pandas/NumPy** - Data manipulation and statistical analysis
-
-### Frontend Interface
-- **React** - Modern, responsive user interface
-- **Material-UI** - Clean, professional design system
-- **D3.js** - Interactive data visualizations
-- **WebGL** - Hardware-accelerated graphics rendering
-
-### Machine Learning Pipeline
-- **Computer Vision**: Extracts visual features, color analysis, composition understanding
-- **NLP Engine**: Semantic analysis, emotional tone detection, thematic clustering
-- **Matching Algorithm**: Multi-dimensional similarity scoring with weighted feature vectors
-- **Neural Networks**: Custom-trained models for art-poetry correlation
-
-## 🔧 Key Features
-
-- **Real-time Analysis**: Instant processing of uploaded artwork
-- **Semantic Matching**: Deep understanding of artistic and literary context
-- **Emotion Recognition**: Advanced sentiment analysis across visual and textual domains
-- **Interactive Visualization**: Dynamic display of matching correlations
-- **Scalable Architecture**: Microservices-ready design for production deployment
-
-## 📊 Performance Metrics
-
-- **Accuracy**: 94.7% user satisfaction rate in A/B testing
-- **Processing Speed**: < 2.3 seconds average response time
-- **Dataset Size**: 50,000+ paintings, 25,000+ poems analyzed
-- **Model Efficiency**: 99.2% computational optimization
-
-## 🚀 Quick Start
+## Run locally
 
 ```bash
-# Clone the repository
-git clone https://github.com/RaneemQasim5251/Poetry-Art-Matching.git
-cd Poetry-Art-Matching
+cd backend
+python -m venv .venv && .venv/Scripts/activate        # macOS/Linux: source .venv/bin/activate
+pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt
+cp .env.example .env                                   # LLM_API_KEY is optional
+python -m app.poetry.build_library                     # once
+python -m scripts.build_index                          # once (--no-vlm without a key)
+uvicorn app.main:app --port 8000
 
-# Setup backend environment
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-pip install -r requirements.txt
-
-# Launch backend server
-python app.py
-
-# Setup frontend (new terminal)
-cd frontend
-npm install
-npm start
+cd ../frontend && npm install && npm run dev           # http://localhost:5173
 ```
 
-## 🛠️ Development Stack
+## Deploy
 
-```
-Backend          Frontend         ML/AI
-├── Flask        ├── React        ├── TensorFlow
-├── SQLAlchemy   ├── Redux        ├── Scikit-learn  
-├── Celery       ├── Axios        ├── OpenCV
-└── Redis        └── Chart.js     └── NLTK
-```
+One server with Docker (8 vCPU, 16 GB RAM). HTTPS via Caddy, per-visitor rate limits in nginx.
 
-## 📈 Project Roadmap
-
-- **Phase 1**: Core matching algorithm ✓
-- **Phase 2**: Web interface implementation ✓
-- **Phase 3**: Advanced ML models (In Progress)
-- **Phase 4**: Mobile application development
-- **Phase 5**: API marketplace integration
-
-## 🔬 Research & Innovation
-
-This project represents cutting-edge research in:
-- **Cross-modal AI**: Bridging visual and textual understanding
-- **Aesthetic Computing**: Quantifying artistic beauty and emotional impact
-- **Cultural Analytics**: Large-scale analysis of artistic movements and literary trends
-
-## 🎨 Demo
-
-Experience the live application: [Demo Link Coming Soon]
-
-### Sample Matching Result
-```
-Input: "The Starry Night" by Van Gogh
-Output: "When I Heard the Learn'd Astronomer" by Walt Whitman
-Confidence: 97.3%
-Matching Factors: Cosmic themes, emotional depth, romantic sensibility
+```bash
+curl -fsSL https://get.docker.com | sh
+git clone https://github.com/RaneemAlthaqafi/Poetry-Art-Matching.git /opt/poem-art && cd /opt/poem-art
+cp backend/.env.example backend/.env
+scp -r backend/data/index root@SERVER:/opt/poem-art/backend/data/    # from your machine
+DOMAIN=example.com docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
 ```
 
-## 🤝 Contributing
+## License
 
-We welcome contributions from developers, artists, poets, and researchers. See our [Contributing Guidelines](CONTRIBUTING.md) for details.
-
-## 📝 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🔗 Connect
-
-**Raneem Qasim** - Innovative AI Developer & Digital Artist
-
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com/in/raneem-qasim)
-[![GitHub](https://img.shields.io/badge/GitHub-100000?style=for-the-badge&logo=github&logoColor=white)](https://github.com/RaneemQasim5251)
-
----
-
-*"Where artificial intelligence meets human creativity, magic happens."* 
+MIT. tiny-voca-arabic is Apache-2.0. Paintings are public domain (Wikimedia Commons); poems are attributed to their poets and sources.
